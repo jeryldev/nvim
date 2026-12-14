@@ -44,10 +44,11 @@ return {
     init = function()
       -- Use Neovim 0.11.3+ built-in LSP configuration per official docs:
       -- https://github.com/elixir-lang/expert/blob/main/pages/installation.md
+      -- Prefer the Homebrew-managed binary (brew install/upgrade expert);
+      -- otherwise use whatever `expert` is on PATH.
+      local brew_expert = "/opt/homebrew/bin/expert"
       vim.lsp.config('expert', {
-        -- Homebrew-managed Expert binary (brew install/upgrade expert).
-        -- Prefer the brew path; fall back to whatever `expert` is on PATH.
-        cmd = { vim.fn.exepath("expert") ~= "" and vim.fn.exepath("expert") or "/opt/homebrew/bin/expert", '--stdio' },
+        cmd = { vim.fn.executable(brew_expert) == 1 and brew_expert or "expert", '--stdio' },
         root_markers = { 'mix.exs', '.git' },
         filetypes = { 'elixir', 'eelixir', 'heex' },
         -- Disable formatting - use conform.nvim with mix format instead

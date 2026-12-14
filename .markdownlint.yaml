@@ -1,0 +1,16 @@
+# Global markdownlint rules, kept with the Neovim config so they travel with the dotfiles.
+# Wired in by lua/plugins/markdown-lint.lua, which passes this file to markdownlint-cli2.
+# Named `.markdownlint.yaml` deliberately: markdownlint-cli2 picks its parser from the file
+# name, and this name means "rules at the top level" rather than the cli2 wrapper format.
+
+default: true
+
+MD013: false  # line length. Prose wrapped at 90-100 is deliberate; the default cap is 80.
+MD026: false  # trailing punctuation in a heading, so a heading can end in "?"
+MD033: false  # inline HTML
+MD041: false  # first line must be a top-level heading
+MD025: false  # multiple top-level headings, so a document can carry more than one H1
+MD018: false  # no space after the hash. NOTE: unlike the rest of this list, this one is not
+              # cosmetic — "#Heading" does not render as a heading at all in CommonMark.
+MD024:        # duplicate headings are fine when they sit under different parents
+  siblings_only: true

@@ -31,7 +31,6 @@ return {
           path = { enabled = not_in_wiki },
           snippets = { enabled = not_in_wiki },
           buffer = { enabled = not_in_wiki },
-          copilot = { enabled = not_in_wiki },
         },
       },
     },

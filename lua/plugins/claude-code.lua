@@ -24,6 +24,22 @@ local function editor_window()
   end
 end
 
+-- Claude Code drops messages that arrive right after the handshake. The plugin
+-- holds its own sends until a client has been connected for
+-- connection_wait_delay ms (ms_until_a_client_is_ready in claudecode/init.lua,
+-- which is local), so mirror that rule here. nil means no client is ready yet.
+local function ms_until_client_ready(claudecode)
+  local delay = claudecode.state.config.connection_wait_delay
+  local wait
+  for _, info in ipairs(require("claudecode.server.init").get_status().clients or {}) do
+    if info.state == "connected" and info.handshake_complete == true and info.connected_at then
+      local left = math.max(0, info.connected_at + delay - vim.loop.now())
+      wait = wait and math.min(wait, left) or left
+    end
+  end
+  return wait
+end
+
 local function announce_open_file(selection)
   local current = selection.get_latest_selection()
   if not current then
@@ -60,9 +76,12 @@ return {
           waiting = true
           local attempts = 50
           local function when_ready()
-            if claudecode.is_claude_connected() then
+            local wait = ms_until_client_ready(claudecode)
+            if wait == 0 then
               waiting = false
               announce_open_file(selection)
+            elseif wait then
+              vim.defer_fn(when_ready, wait)
             elseif attempts > 0 then
               attempts = attempts - 1
               vim.defer_fn(when_ready, 100)
